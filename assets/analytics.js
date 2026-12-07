@@ -17,7 +17,14 @@ function campaign(country) {
  return {utm_source:'direct',utm_medium:'direct',utm_campaign:'direct_unattributed'};
 }
 let state=loadState();
-if(!state.country){state.country='Sweden';state.surface='mobile_web_app';state.firstTouch=campaign(state.country);state.profileId=crypto.randomUUID();storeState(state);}
+if(!state.country){state.country='Sweden';state.surface='web';state.firstTouch=campaign(state.country);state.profileId=crypto.randomUUID();storeState(state);}
+function setExperience(page){
+ const surface=page==='app'?'mobile_web_app':page==='home'?'web':(sessionStorage.getItem('demo-surface')||'web');
+ sessionStorage.setItem('demo-surface',surface);
+ state.surface=surface;
+ document.body.dataset.surface=surface;
+}
+setExperience(document.body.dataset.page);
 let analyticsReady=false;const pending=[];
 function sdk(src){return new Promise((ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>bad(new Error('SDK load failed'));document.head.appendChild(s);});}
 function onceReady(fn){if(analyticsReady)fn();else pending.push(fn);}

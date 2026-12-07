@@ -49,7 +49,18 @@ const iconPaths={
 function icon(key){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+iconPaths[key]+'"/></svg>';}
 function render(){
  let h='',fields='',cur=MARKETS[state.country][1];const income=state.income||{};
- if(['home','app'].includes(page)){
+ setExperience(page);
+ const appMode = state.surface==='mobile_web_app';
+ const identity=document.querySelector('header .identity');
+ identity.textContent=appMode?'Demo account ↗':'Open demo app ↗';
+ identity.dataset.nav=appMode?'login':'app';
+ identity.href=url(identity.dataset.nav);
+ document.querySelector('header .brand').dataset.nav=appMode?'app':'home';
+ if(page==='home'){
+  const link=(key,label)=>'<a data-to="'+key+'" href="'+url(key)+'">'+label+'</a>';
+  h='<section class="public-hero"><div><p class="eyebrow">Personal banking</p><h1>A new home for your mortgage</h1><p>Explore a mortgage transfer, check the documents you need and start your application.</p>'+link('mort','Explore mortgages →')+'</div><img src="'+new URL('assets/interior.jpg',baseURL)+'" alt="Sunlit living room with a sofa and armchairs"></section>'+
+    '<section class="public-products"><h2>Everyday banking</h2><div>'+link('sign','Open a current account →')+link('pay','Payments and transfers →')+link('chat','Ask the banking assistant →')+'</div></section>';
+ }else if(page==='app'){
   const mobile=page==='app';if(mobile){state.surface='mobile_web_app';save();}
   const actions=[['pay','transfer','Transfer'],['sign','account','Open account'],['chat','chat','Assistant']];
   const accounts=[['Everyday account','•• 4821',13850,'wallet'],['Household account','•• 1964',3200,'home'],['Savings account','•• 7508',7800,'savings']];
@@ -99,7 +110,7 @@ const moneyExtras={browse:['Mortgage Products Browsed','Compare mortgages by pro
 view.addEventListener('change',e=>{if(e.target.id==='salary'&&page==='profile')confirmIncome();if(e.target.id==='version'){state.chat={version:e.target.value,id:crypto.randomUUID()};save();render();}});
 view.addEventListener('click',e=>{
  const target=e.target.closest('[data-action],[data-to]');if(!target)return;e.preventDefault();const a=target.dataset.action||target.dataset.to;
- if(a==='reset'){const c=document.querySelector('#market').value,channel=document.querySelector('#source').value,code=MARKETS[c][0];const choices={paid:['google','cpc',code+'_'+(code==='ee'?'student_account':'private_account')+'_search_q4'],social:[code==='lt'?'facebook':'instagram','paid_social',code+'_'+(code==='lv'?'youth_account_signup':'everyday_banking_prospecting')+'_q4'],organic:['google','organic','organic_unattributed'],direct:['direct','direct','direct_unattributed']};const [utm_source,utm_medium,utm_campaign]=choices[channel];onceReady(()=>amplitude.reset());state={profileId:crypto.randomUUID(),country:c,surface:'mobile_web_app',firstTouch:{utm_source,utm_medium,utm_campaign}};save();identify();nav('sign');return;}
+ if(a==='reset'){const c=document.querySelector('#market').value,channel=document.querySelector('#source').value,code=MARKETS[c][0];const choices={paid:['google','cpc',code+'_'+(code==='ee'?'student_account':'private_account')+'_search_q4'],social:[code==='lt'?'facebook':'instagram','paid_social',code+'_'+(code==='lv'?'youth_account_signup':'everyday_banking_prospecting')+'_q4'],organic:['google','organic','organic_unattributed'],direct:['direct','direct','direct_unattributed']};const [utm_source,utm_medium,utm_campaign]=choices[channel];onceReady(()=>amplitude.reset());state={profileId:crypto.randomUUID(),country:c,surface:state.surface,firstTouch:{utm_source,utm_medium,utm_campaign}};save();identify();nav('sign');return;}
  if(['home','app','sign','pay','mort','chat'].includes(a)){nav(a);return;}
  if(a==='startSignup')startSignup();
  if(a==='commitIncome'&&confirmIncome())err('Annual income confirmed.');
