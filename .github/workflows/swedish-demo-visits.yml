@@ -1,0 +1,22 @@
+name: Swedish demo visits
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: swedbank-demo-visits
+  cancel-in-progress: false
+jobs:
+  visits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --ignore-scripts playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/visits.cjs
+        env:
+          AMPLITUDE_API_KEY: ${{ secrets.AMPLITUDE_API_KEY }}
+          SWEDEN_PROXY_URL: ${{ secrets.SWEDEN_PROXY_URL }}
