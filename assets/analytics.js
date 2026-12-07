@@ -2,7 +2,7 @@
 const BANK_KEY=localStorage.getItem('demo-analytics-project') || '';
 if (!BANK_KEY) {
  const settings=document.createElement('details');
- settings.innerHTML='<summary>Anslut Amplitude för denna webbläsare</summary><label>Projektets publika inmatningsnyckel<input type="password" autocomplete="off" class="amp-mask"></label><button type="button">Anslut</button>';
+ settings.innerHTML='<summary>Connect Amplitude for this browser</summary><label>Public project ingestion key<input type="password" autocomplete="off" class="amp-mask"></label><button type="button">Connect</button>';
  settings.querySelector('button').onclick=()=>{const key=settings.querySelector('input').value.trim();if(/^[a-f0-9]{32}$/i.test(key)){localStorage.setItem('demo-analytics-project',key);location.reload();}};
  document.querySelector('footer').append(settings);
 }
