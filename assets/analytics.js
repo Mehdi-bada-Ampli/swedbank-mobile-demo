@@ -1,11 +1,6 @@
 'use strict';
-const BANK_KEY=localStorage.getItem('demo-analytics-project') || '';
-if (!BANK_KEY) {
- const settings=document.createElement('details');
- settings.innerHTML='<summary>Connect Amplitude for this browser</summary><label>Public project ingestion key<input type="password" autocomplete="off" class="amp-mask"></label><button type="button">Connect</button>';
- settings.querySelector('button').onclick=()=>{const key=settings.querySelector('input').value.trim();if(/^[a-f0-9]{32}$/i.test(key)){localStorage.setItem('demo-analytics-project',key);location.reload();}};
- document.querySelector('footer').append(settings);
-}
+// Public browser ingestion key for the synthetic Swedbank sandbox.
+const BANK_KEY='9d061f002f2b4f39058938fd95634b1d';
 const K='swedbank-mobile-demo-v1';
 const MARKETS={Sweden:['se','SEK',400000,800000],Lithuania:['lt','EUR',24000,50000],Estonia:['ee','EUR',27000,55000],Latvia:['lv','EUR',21000,45000]};
 const loadState=()=>JSON.parse(localStorage.getItem(K)||'{}');
@@ -59,15 +54,18 @@ async function initialize(){
  analyticsReady=true;identify();pending.splice(0).forEach(fn=>fn());
  window.bankSDK={analytics:true,experiment:experimentStatus,replay:!!window.sessionReplay,engagement:!!window.engagement};workshopStatus();
 }
-if (BANK_KEY) initialize().catch(e=>{console.warn('Demo SDK:',e.message);window.bankSDK={analytics:false,experiment:experimentStatus,error:e.message};});
+initialize().catch(e=>{console.warn('Demo SDK:',e.message);window.bankSDK={analytics:false,experiment:experimentStatus,error:e.message};workshopStatus();});
 
 const workshop=document.createElement('details');
 workshop.className='controls';
 workshop.innerHTML='<summary>Workshop telemetry</summary><p role="status"></p><label>Workshop profile code<input class="amp-mask" autocomplete="off"></label><button type="button" data-work="link">Link this browser</button><label>Custom event label<input class="amp-mask" maxlength="48" placeholder="Product compared" autocomplete="off"></label><button type="button" data-work="send">Send workshop event</button><p class="work-message" aria-live="polite"></p>';
 document.querySelector('footer').append(workshop);
+const notice=document.createElement('span');
+notice.textContent='Workshop activity is recorded in Amplitude. Use fictional details.';
+workshop.before(notice);
 function workshopStatus(){
  const ready=window.bankSDK?.analytics;
- workshop.querySelector('[role=status]').textContent=ready?'Tracking connected. Device ID: '+amplitude.getDeviceId():(BANK_KEY?'Connecting to Amplitude…':'Tracking is off. Connect Amplitude for this browser first.');
+ workshop.querySelector('[role=status]').textContent=ready?'Tracking connected. Device ID: '+amplitude.getDeviceId():(window.bankSDK?.error?'Tracking unavailable. Check your connection or browser settings.':'Connecting to Amplitude…');
  workshop.querySelectorAll('button').forEach(button=>button.disabled=!ready);
 }
 workshop.addEventListener('toggle',()=>{if(workshop.open){workshop.querySelector('input').value=state.profileId;workshopStatus();}});
