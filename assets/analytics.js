@@ -48,14 +48,44 @@ async function initialize(){
  const a=window.amplitude;
  a.add({name:'swedbank-country',type:'enrichment',execute:async e=>{
    e.country=state.country;
+   e.event_properties={...e.event_properties,surface:state.surface,demo_data:true};
    if(e.event_type==='$identify'){e.user_properties=e.user_properties||{};e.user_properties.$set={...(e.user_properties.$set||{}),...state.firstTouch,country:state.country};}
    return e;
  }});
  if(!window.sessionReplay||!window.engagement)throw new Error('Replay or engagement unavailable');
  a.add(window.sessionReplay.plugin({sampleRate:1,privacyConfig:{defaultMaskLevel:'conservative',maskSelector:['.amp-mask','input']}}));
  a.add(window.engagement.plugin());
- await a.init(BANK_KEY,state.logged?'demo-'+state.profileId:undefined,{serverZone:'US',fetchRemoteConfig:true,autocapture:true,defaultTracking:undefined}).promise;
+ await a.init(BANK_KEY,(state.logged||state.workshopLinked)?'demo-'+state.profileId:undefined,{serverZone:'US',fetchRemoteConfig:true,autocapture:true,defaultTracking:undefined}).promise;
  analyticsReady=true;identify();pending.splice(0).forEach(fn=>fn());
- window.bankSDK={analytics:true,experiment:experimentStatus,replay:!!window.sessionReplay,engagement:!!window.engagement};
+ window.bankSDK={analytics:true,experiment:experimentStatus,replay:!!window.sessionReplay,engagement:!!window.engagement};workshopStatus();
 }
 if (BANK_KEY) initialize().catch(e=>{console.warn('Demo SDK:',e.message);window.bankSDK={analytics:false,experiment:experimentStatus,error:e.message};});
+
+const workshop=document.createElement('details');
+workshop.className='controls';
+workshop.innerHTML='<summary>Workshop telemetry</summary><p role="status"></p><label>Workshop profile code<input class="amp-mask" autocomplete="off"></label><button type="button" data-work="link">Link this browser</button><label>Custom event label<input class="amp-mask" maxlength="48" placeholder="Product compared" autocomplete="off"></label><button type="button" data-work="send">Send workshop event</button><p class="work-message" aria-live="polite"></p>';
+document.querySelector('footer').append(workshop);
+function workshopStatus(){
+ const ready=window.bankSDK?.analytics;
+ workshop.querySelector('[role=status]').textContent=ready?'Tracking connected. Device ID: '+amplitude.getDeviceId():(BANK_KEY?'Connecting to Amplitude…':'Tracking is off. Connect Amplitude for this browser first.');
+ workshop.querySelectorAll('button').forEach(button=>button.disabled=!ready);
+}
+workshop.addEventListener('toggle',()=>{if(workshop.open){workshop.querySelector('input').value=state.profileId;workshopStatus();}});
+workshop.addEventListener('click',async e=>{
+ const action=e.target.dataset.work;if(!action||!analyticsReady)return;
+ const [code,label]=workshop.querySelectorAll('input');
+ const message=workshop.querySelector('.work-message');
+ if(action==='link'){
+  const id=code.value.trim().toLowerCase();
+  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)){message.textContent='Use a generated workshop profile code.';return;}
+  if((state.logged||state.workshopLinked)&&id!==state.profileId){message.textContent='Use a fresh browser profile to link a different participant.';return;}
+  state.profileId=id;state.workshopLinked=true;storeState(state);
+  amplitude.setUserId('demo-'+id);identify();track('Workshop Profile Linked');
+  message.textContent='Linked. Look up demo-'+id+' in Amplitude.';
+ }else{
+  const name=label.value.trim();
+  if(!/^[A-Za-z][A-Za-z0-9 -]{1,47}$/.test(name)){message.textContent='Enter a short event label using letters, numbers, spaces or hyphens.';return;}
+  track('Workshop: '+name);message.textContent='Queued event: Workshop: '+name;
+ }
+ await amplitude.flush().promise;
+});
