@@ -13,10 +13,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
+      - name: Check Swedish proxy configuration
+        id: proxy
+        env:
+          PROXY: ${{ secrets.SWEDEN_PROXY_URL }}
+        run: |
+          if [ -z "$PROXY" ]; then
+            echo "::notice::Traffic paused until SWEDEN_PROXY_URL is configured."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
-      - run: npm install --no-save --ignore-scripts playwright@1.58.2
-      - run: npx playwright install --with-deps chromium
-      - run: node scripts/visits.cjs
+        if: steps.proxy.outputs.ready == 'true' 
+      - if: steps.proxy.outputs.ready == 'true'
+        run: npm install --no-save --ignore-scripts playwright@1.58.2
+      - if: steps.proxy.outputs.ready == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.proxy.outputs.ready == 'true'
+        run: node scripts/visits.cjs
         env:
           AMPLITUDE_API_KEY: ${{ secrets.AMPLITUDE_API_KEY }}
           SWEDEN_PROXY_URL: ${{ secrets.SWEDEN_PROXY_URL }}

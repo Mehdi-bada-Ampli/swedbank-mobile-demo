@@ -39,12 +39,12 @@ async function visit(browser, index) {
     }
     await p.waitForFunction(()=>!['home','chat'].includes(document.body.dataset.page));
     if(intent==='account_signup'){
-      if(await p.locator('[data-action="startSignup"]').count())await click('startSignup');
+      if(index%4!==2) await click('startSignup');
       await p.locator('#salary').fill(String(randomInt(300,1000)*1000));
       if(complete){await click('details');await click('createAccount');}
       else await click('saveSignup');
     }else if(intent==='send_money'){
-      if(await p.locator('[data-action="startPay"]').count())await click('startPay');
+      if(index%4!==2) await click('startPay');
       await click('loginNow');await click('chooseRecipient');
       if(complete){await click('chooseAmount');await click('send');}
     }else{
@@ -54,7 +54,8 @@ async function visit(browser, index) {
     }
     await p.evaluate(()=>amplitude.flush().promise);
     await pause(9000);
-    console.log(JSON.stringify({visit:index+1,intent,complete,replayUploads}));
+    const replayId=await p.evaluate(()=>amplitude.getDeviceId()+'/'+amplitude.getSessionId());
+    console.log(JSON.stringify({visit:index+1,intent,complete,replayUploads,replayId}));
     return replayUploads;
   } finally {await context.close();}
 }
@@ -69,9 +70,12 @@ async function visit(browser, index) {
     if(country!=='SE')throw Error('Swedish browser egress required. Observed '+country.slice(0,30));
     await geo.close();
     const total=Number(process.env.VISITS||50);
-    const start=randomInt(0,30);let next=0,uploads=0,failures=0;
+    const start=randomInt(0,30);
+    const visits=Array.from({length:total},(_,i)=>start+i);
+    for(let i=visits.length-1;i>0;i--){const j=randomInt(i+1);[visits[i],visits[j]]=[visits[j],visits[i]];}
+    let next=0,uploads=0,failures=0;
     await Promise.all(Array.from({length:Math.min(5,total)},async()=>{
-      while(next<total){const i=next++;try{uploads+=await visit(browser,start+i);}
+      while(next<total){const i=next++;try{uploads+=await visit(browser,visits[i]);}
         catch(e){failures++;console.error('Visit failed',i+1,String(e.message).split('\n')[0]);}}
     }));
     console.log({total,failures,replayUploadResponses:uploads});
