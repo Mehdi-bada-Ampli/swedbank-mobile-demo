@@ -38,16 +38,25 @@ const text={
  move_mortgage:['What do I need to move my mortgage?','Explore mortgages and the documents you need.','Have your loan details and a statement from your lender ready. Let’s open your application.','Explore mortgages','Continue to application','mort'],
  send_money:['How do I send money?','Find transfers under Payments.','Choose a recipient and an amount. I can open a transfer for you.','Explore payments','Start a transfer','pay']
 };
+const iconPaths={
+ transfer:'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4',
+ account:'M14 20H3v-2a5 5 0 0 1 5-5h1a5 5 0 0 1 4 2 M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M18 10v8m-4-4h8',
+ chat:'M4 4h16v13H9l-5 4z M8 9h8m-8 4h5',
+ wallet:'M3 7h17v13H3z M4 7V5l13-3v5 M15 12h6v4h-6z',
+ home:'M2 11l10-8 10 8 M5 10v11h14V10 M10 21v-7h4v7',
+ savings:'M3 20h18 M5 16v-4h3v4 M11 16V9h3v7 M17 16V5h3v11'
+};
+function icon(key){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+iconPaths[key]+'"/></svg>';}
 function render(){
  let h='',fields='',cur=MARKETS[state.country][1];const income=state.income||{};
  if(['home','app'].includes(page)){
   const mobile=page==='app';if(mobile){state.surface='mobile_web_app';save();}
-  const actions=[['pay','⇄','Transfer'],['sign','＋','Open account'],['chat','◌','Assistant']];
-  const accounts=[['Everyday account','•• 4821',13850],['Household account','•• 1964',3200],['Savings account','•• 7508',7800]];
-  h='<section class="balance"><p>Available balance</p><h2>'+money.format(24850)+' <small>'+cur+'</small></h2><p class="caption">Across your three demo accounts</p></section>'+
-    '<div class="shortcuts">'+actions.map(([key,icon,label])=>'<a data-to="'+key+'" href="'+url(key)+'"><span aria-hidden="true">'+icon+'</span>'+label+'</a>').join('')+'</div>'+
-    '<section class="accounts"><h2>Accounts</h2>'+accounts.map(([name,number,amount])=>'<div class="account-row"><div><strong>'+name+'</strong><small>'+number+'</small></div><b>'+money.format(amount)+' <small>'+cur+'</small></b></div>').join('')+'</section>'+
-    '<a class="mortgage-card" data-to="mort" href="'+url('mort')+'"><small>Home &amp; mortgage</small><strong>Move your mortgage <span aria-hidden="true">→</span></strong></a><details class="controls"><summary>Demo settings · '+esc(state.country)+'</summary><label>Market<select id="market">'+Object.keys(MARKETS).map(c=>'<option '+(c===state.country?'selected':'')+'>'+c+'</option>').join('')+'</select></label><p>New demo profiles use the selected market and campaign.</p><label>Acquisition channel<select id="source"><option value="paid">Paid search</option><option value="social">Paid social</option><option value="organic">Organic search</option><option value="direct">Direct</option></select></label>'+button('Start a new demo profile','reset',true)+'</details>';
+  const actions=[['pay','transfer','Transfer'],['sign','account','Open account'],['chat','chat','Assistant']];
+  const accounts=[['Everyday account','•• 4821',13850,'wallet'],['Household account','•• 1964',3200,'home'],['Savings account','•• 7508',7800,'savings']];
+  h='<div class="overview-grid"><section class="balance"><p>Available balance</p><h2>'+money.format(24850)+' <small>'+cur+'</small></h2><p class="caption">Across your three demo accounts</p>'+
+    '<div class="shortcuts">'+actions.map(([key,symbol,label])=>'<a data-to="'+key+'" href="'+url(key)+'"><span>'+icon(symbol)+'</span>'+label+'</a>').join('')+'</div></section>'+
+    '<section class="accounts"><h2>Accounts</h2>'+accounts.map(([name,number,amount,symbol])=>'<div class="account-row"><i>'+icon(symbol)+'</i><div><strong>'+name+'</strong><small>'+number+'</small></div><b>'+money.format(amount)+' <small>'+cur+'</small></b></div>').join('')+'</section>'+
+    '<a class="mortgage-card" data-to="mort" href="'+url('mort')+'"><img alt="" src="'+new URL('assets/interior.jpg',baseURL)+'"><div><small>Home &amp; mortgage</small><strong>Move your mortgage</strong><span>Explore your options →</span></div></a></div><details class="controls"><summary>Demo settings · '+esc(state.country)+'</summary><label>Market<select id="market">'+Object.keys(MARKETS).map(c=>'<option '+(c===state.country?'selected':'')+'>'+c+'</option>').join('')+'</select></label><p>New demo profiles use the selected market and campaign.</p><label>Acquisition channel<select id="source"><option value="paid">Paid search</option><option value="social">Paid social</option><option value="organic">Organic search</option><option value="direct">Direct</option></select></label>'+button('Start a new demo profile','reset',true)+'</details>';
  }else if(page==='sign'){
   if(!state.signup)newAttempt('signup');
   once('Account Landing Page Viewed',state.signup,'account_signup');
