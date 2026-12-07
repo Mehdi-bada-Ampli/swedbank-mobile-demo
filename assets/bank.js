@@ -58,8 +58,13 @@ function render(){
  document.querySelector('header .brand').dataset.nav=appMode?'app':'home';
  if(page==='home'){
   const link=(key,label)=>'<a data-to="'+key+'" href="'+url(key)+'">'+label+'</a>';
-  h='<section class="public-hero"><div><p class="eyebrow">Personal banking</p><h1>A new home for your mortgage</h1><p>Explore a mortgage transfer, check the documents you need and start your application.</p>'+link('mort','Explore mortgages →')+'</div><img src="'+new URL('assets/interior.jpg',baseURL)+'" alt="Sunlit living room with a sofa and armchairs"></section>'+
-    '<section class="public-products"><h2>Everyday banking</h2><div>'+link('sign','Open a current account →')+link('pay','Payments and transfers →')+link('chat','Ask the banking assistant →')+'</div></section>';
+  const services = [
+   ['sign','wallet','Current account','Choose a profile, add your details and open a demo account.'],
+   ['pay','transfer','Payments and transfers','Choose a recipient and review your payment before sending.'],
+   ['chat','chat','Banking assistant','Get help with accounts, transfers and mortgage documents.']
+  ];
+  h='<section class="public-hero"><div><p class="eyebrow">Personal banking</p><h1>Bring your mortgage home</h1><p>Moving your mortgage starts with a few details about your home and your existing loan.</p><div class="hero-actions">'+link('mort','Move your mortgage →')+link('chat','Ask the assistant')+'</div></div><img src="'+new URL('assets/interior.jpg',baseURL)+'" alt="A sunlit living room with armchairs by the window"></section>'+
+    '<section class="public-products"><h2>Everyday banking</h2><div>'+services.map(([key,symbol,title,description])=>link(key,'<span class="service-icon">'+icon(symbol)+'</span><strong>'+title+'</strong><span class="service-copy">'+description+'</span><span class="service-arrow" aria-hidden="true">→</span>')).join('')+'</div></section>';
  }else if(page==='app'){
   const mobile=page==='app';if(mobile){state.surface='mobile_web_app';save();}
   const actions=[['pay','transfer','Transfer'],['sign','account','Open account'],['chat','chat','Assistant']];
