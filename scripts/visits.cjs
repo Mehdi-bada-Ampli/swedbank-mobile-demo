@@ -75,7 +75,7 @@ async function visit(browser, index) {
     for(let i=visits.length-1;i>0;i--){const j=randomInt(i+1);[visits[i],visits[j]]=[visits[j],visits[i]];}
     let next=0,uploads=0,failures=0;
     await Promise.all(Array.from({length:Math.min(5,total)},async()=>{
-      while(next<total){const i=next++;try{uploads+=await visit(browser,visits[i]);}
+      while(next<total){const i=next++;try{const accepted=await visit(browser,visits[i]);uploads+=accepted;}
         catch(e){failures++;console.error('Visit failed',i+1,String(e.message).split('\n')[0]);}}
     }));
     console.log({total,failures,replayUploadResponses:uploads});
